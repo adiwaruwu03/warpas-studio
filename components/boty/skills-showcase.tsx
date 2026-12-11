@@ -157,19 +157,59 @@ function Cloud({ tail, children }: { tail: "left" | "right"; children: ReactNode
   )
 }
 
+// Phones and tablets: a few logos float on the picture (positions in % of the square crop),
+// one cloud at a time below it, and every logo in a scrolling strip.
+const MOBILE_LOGOS: [string, string][] = [
+  ["react-original", "left-[5%] top-[14%]"],
+  ["css3-original", "left-[15%] top-[34%]"],
+  ["github-original", "left-[4%] top-[50%]"],
+  ["nextjs-original", "right-[5%] top-[14%]"],
+  ["n8n-original", "right-[15%] top-[34%]"],
+  ["openai", "right-[4%] top-[50%]"],
+]
+
+function Logo({ logo, className = "" }: { logo: string; className?: string }) {
+  return (
+    <span className={`grid place-items-center rounded-full bg-white shadow-[0_10px_24px_rgba(43,27,19,0.22)] ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVGs, nothing to optimize */}
+      <img src={`/logos/${logo}.svg`} alt="" width={32} height={32} loading="lazy" className="h-[55%] w-[55%]" />
+    </span>
+  )
+}
+
 export function SkillsShowcase() {
   const { language } = useLanguage()
   const l = language === "en" ? 1 : 0
-  const [scene, setScene] = useState(0)
+  // One counter drives everything: background/word (scene) and the phone cloud
+  const [tick, setTick] = useState(0)
 
   useEffect(() => {
     const id = setInterval(() => {
-      if (!document.hidden) setScene((s) => (s + 1) % scenes.length)
+      if (!document.hidden) setTick((t) => t + 1)
     }, 4000)
     return () => clearInterval(id)
   }, [])
 
-  const word = scenes[scene].word[l]
+  const scene = scenes[tick % scenes.length]
+  const word = scene.word[l]
+  const cloudIdx = tick % clouds.length
+
+  const cloudContent = (c: (typeof clouds)[number]) => (
+    <>
+      <h3 className={`${playfair.className} mb-1.5 text-xl leading-tight lg:text-[max(18px,1.55vw)]`}>{c.title[l]}</h3>
+      {c.body && <p className="text-sm leading-6 text-[#2B1B13]/80 lg:text-[max(13px,1.02vw)] lg:leading-[1.55]">{c.body[l]}</p>}
+      {c.items && (
+        <ul className="space-y-1 text-sm leading-6 lg:text-[max(13px,1.02vw)] lg:leading-[1.6]">
+          {c.items.map((it) => (
+            <li key={it[0]} className="flex gap-2">
+              <span aria-hidden="true" className="text-[#1E7434]">•</span>
+              {it[l]}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
 
   return (
     // on-media: light text tokens. Colours are fixed in both themes, like the hero.
@@ -177,68 +217,84 @@ export function SkillsShowcase() {
     <section
       data-nav-media
       className={`on-media relative w-full overflow-hidden transition-colors duration-700 lg:pt-[6vw] ${spaceGrotesk.className}`}
-      style={{ background: scenes[scene].bg }}
+      style={{ background: scene.bg }}
     >
-      <div className="relative w-full lg:aspect-[2720/1530]">
-        <div className="relative aspect-[2720/1530] w-full lg:absolute lg:inset-0 lg:aspect-auto">
-          {/* Huge word behind the picture; the key restarts its slide-in on every change */}
-          <div aria-hidden="true" className="absolute inset-x-0 top-[30%] -translate-y-1/2 text-center">
-            <span
-              key={word}
-              className={`${orbitron.className} block animate-[word-in_0.8s_cubic-bezier(0.22,0.8,0.3,1)_both] whitespace-nowrap font-black leading-none text-white/90`}
-              style={{ fontSize: `min(${88 / (word.length * 0.95)}vw, 26vh)` }}
-            >
-              {word}
-            </span>
-          </div>
-          <Image
-            src="/images/profile/kartun-meja.webp"
-            alt={l ? "Illustration of Adi Putra Waruwu at his desk" : "Ilustrasi Adi Putra Waruwu di meja kerja"}
-            fill
-            sizes="100vw"
-            className="object-contain object-bottom"
-          />
+      {/* Picture frame: a square crop around the figure on phones, the whole picture on desktop */}
+      <div className="relative aspect-square w-full sm:aspect-[16/10] lg:aspect-[2720/1530]">
+        {/* Huge word behind the picture; the key restarts its slide-in on every change */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-[34%] -translate-y-1/2 text-center lg:top-[30%]">
+          <span
+            key={word}
+            className={`${orbitron.className} block animate-[word-in_0.8s_cubic-bezier(0.22,0.8,0.3,1)_both] whitespace-nowrap font-black leading-none text-white/90`}
+            style={{ fontSize: `min(${88 / (word.length * 0.95)}vw, 26vh)` }}
+          >
+            {word}
+          </span>
         </div>
+        <Image
+          src="/images/profile/kartun-meja.webp"
+          alt={l ? "Illustration of Adi Putra Waruwu at his desk" : "Ilustrasi Adi Putra Waruwu di meja kerja"}
+          fill
+          sizes="(max-width: 1023px) 200vw, 100vw"
+          className="object-cover object-[50%_100%] lg:object-contain lg:object-bottom"
+        />
 
-        {/* Bubbles: a flowing list on phones and tablets, placed over the picture on desktop */}
-        <div className="relative flex flex-col gap-12 px-8 pb-14 pt-16 lg:static lg:p-0">
-          <div className="mx-auto grid max-w-3xl gap-x-10 gap-y-16 md:grid-cols-2 lg:contents">
-            {clouds.map((c) => (
-              <div key={c.id} className={`lg:absolute ${c.pos}`} style={float(c.delay, 5)}>
-                <Cloud tail={c.tail}>
-                  <h3 className={`${playfair.className} mb-1.5 text-xl leading-tight lg:text-[max(18px,1.55vw)]`}>{c.title[l]}</h3>
-                  {c.body && <p className="text-sm leading-6 text-[#2B1B13]/80 lg:text-[max(13px,1.02vw)] lg:leading-[1.55]">{c.body[l]}</p>}
-                  {c.items && (
-                    <ul className="space-y-1 text-sm leading-6 lg:text-[max(13px,1.02vw)] lg:leading-[1.6]">
-                      {c.items.map((it) => (
-                        <li key={it[0]} className="flex gap-2">
-                          <span aria-hidden="true" className="text-[#1E7434]">•</span>
-                          {it[l]}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Cloud>
-              </div>
-            ))}
+        {/* Phones and tablets: a few floating logos on the picture */}
+        {MOBILE_LOGOS.map(([logo, pos], i) => (
+          <div key={logo} aria-hidden="true" className={`absolute lg:hidden ${pos}`} style={float(-i * 0.7, 3.6 + (i % 3) * 0.4)}>
+            <Logo logo={logo} className="h-11 w-11 sm:h-14 sm:w-14" />
           </div>
+        ))}
 
-          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-5 lg:contents">
+        {/* Desktop: every cloud and logo placed over the picture */}
+        <div className="hidden lg:contents">
+          {clouds.map((c) => (
+            <div key={c.id} className={`absolute ${c.pos}`} style={float(c.delay, 5)}>
+              <Cloud tail={c.tail}>{cloudContent(c)}</Cloud>
+            </div>
+          ))}
+          <ul className="contents">
             {techBubbles.map((t, i) => (
-              <li
-                key={t.id}
-                className={`flex w-16 flex-col items-center gap-1.5 lg:absolute lg:w-auto ${t.pos}`}
-                style={float(t.delay, 3.4 + (i % 4) * 0.4)}
-              >
-                <span className="grid h-14 w-14 place-items-center rounded-full bg-white shadow-[0_10px_24px_rgba(43,27,19,0.22)] lg:h-[4.2vw] lg:w-[4.2vw]">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVGs, nothing to optimize */}
-                  <img src={`/logos/${t.logo}.svg`} alt="" width={32} height={32} loading="lazy" className="h-[55%] w-[55%]" />
-                </span>
-                <span className="text-xs text-white lg:sr-only">{t.text}</span>
+              <li key={t.id} className={`absolute ${t.pos}`} style={float(t.delay, 3.4 + (i % 4) * 0.4)}>
+                <Logo logo={t.logo} className="h-[4.2vw] w-[4.2vw]" />
+                <span className="sr-only">{t.text}</span>
               </li>
             ))}
           </ul>
         </div>
+      </div>
+
+      {/* Phones and tablets: one cloud at a time (changes with the colour), dots to pick one */}
+      <div className="px-8 pb-6 pt-12 lg:hidden">
+        <div className="mx-auto flex min-h-[250px] max-w-sm items-center">
+          <div key={cloudIdx} className="w-full animate-[word-in_0.7s_cubic-bezier(0.22,0.8,0.3,1)_both]">
+            <Cloud tail={clouds[cloudIdx].tail}>{cloudContent(clouds[cloudIdx])}</Cloud>
+          </div>
+        </div>
+        <div className="mt-4 flex justify-center gap-2">
+          {clouds.map((c, i) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setTick(i)}
+              aria-label={c.title[l]}
+              aria-current={i === cloudIdx}
+              className={`h-2 rounded-full bg-white transition-all ${i === cloudIdx ? "w-6" : "w-2 opacity-50"}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Phones and tablets: every logo in an endless strip (the list twice, moved by half) */}
+      <div className="overflow-hidden pb-24 pt-6 lg:hidden">
+        <ul className="flex w-max animate-[marquee_40s_linear_infinite] gap-4">
+          {[...techBubbles, ...techBubbles].map((t, i) => (
+            <li key={i} aria-hidden={i >= techBubbles.length} className="flex w-16 flex-col items-center gap-1.5">
+              <Logo logo={t.logo} className="h-14 w-14" />
+              <span className="whitespace-nowrap text-xs text-white">{t.text}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
