@@ -62,10 +62,13 @@ export function Header() {
     if (bar && !barReady) requestAnimationFrame(() => setBarReady(true))
   }, [bar, barReady])
 
+  const overHero = isHomePage && !scrolled
+
   return (
-    // Over the hero video: transparent with light text (on-media). Elsewhere: a bar in the page color
+    // Over the hero: transparent, light text, light pill (the brand pill would vanish on the brand-coloured slides).
+    // Elsewhere: a bar in the page color with the brand pill.
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      isHomePage && !scrolled ? "on-media py-4 bg-transparent" : "py-2 bg-background/90 backdrop-blur-md border-b border-border shadow-sm"
+      overHero ? "on-media py-4 bg-transparent" : "py-2 bg-background/90 backdrop-blur-md border-b border-border shadow-sm"
     }`}
     style={{ animation: 'fade-down 1s cubic-bezier(0.16, 1, 0.3, 1) forwards', opacity: 0 }}>
       <style jsx>{`
@@ -87,7 +90,7 @@ export function Header() {
               href={item.href}
               aria-current={active === item.key ? "page" : undefined}
               className={`relative z-10 rounded-full px-4 xl:px-5 py-2 text-base lg:text-lg uppercase tracking-[0.24em] transition-colors ${spaceGrotesk.className} ${
-                active === item.key ? "text-white" : "text-foreground/70 hover:text-foreground"
+                active === item.key ? (overHero ? "text-background" : "text-white") : "text-foreground/70 hover:text-foreground"
               }`}
             >
               {item.name}
@@ -96,7 +99,7 @@ export function Header() {
           {bar && (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute rounded-full bg-brand shadow-[0_6px_18px_rgb(var(--primary-rgb)/0.25)] ${
+              className={`pointer-events-none absolute rounded-full ${overHero ? "bg-foreground" : "bg-brand shadow-[0_6px_18px_rgb(var(--primary-rgb)/0.25)]"} ${
                 barReady ? "transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" : ""
               }`}
               style={{ left: bar.left, top: bar.top, width: bar.width, height: bar.height }}

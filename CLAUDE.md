@@ -5,7 +5,7 @@ Personal portfolio of Adi Putra Waruwu (frontend developer, Medan). Next.js 16 +
 ## Brand
 
 - Feel: calm, exclusive, dark luxury. Quiet backgrounds, one accent. Easy on the eyes: the owner said the old cyan/green/blue look was tiring ("sakit mata").
-- Keep the motion that gives the site its character: hero (owner likes it, do not redesign), the 3D photo slider + falling-character matrix in "Tentang Saya" (`portfolio.tsx`), the pulsing character grid behind the contact form (`newsletter.tsx`), the scrolling columns in `testimonials.tsx`, blur-in headings. Keep these effects subtle (low opacity), never neon.
+- Keep the motion that gives the site its character: the hero slider (3 slides: one photo, a full-bleed brand colour, a huge Orbitron word behind the photo, floating lucide dev icons, a right-to-left wipe with parallax; the owner chose this design, keep it), the 3D photo slider + falling-character matrix in "Tentang Saya" (`portfolio.tsx`), the pulsing character grid behind the contact form (`newsletter.tsx`), the scrolling columns in `testimonials.tsx`, blur-in headings. Keep these effects subtle (low opacity), never neon.
 
 ## Colors
 
@@ -14,12 +14,12 @@ Two themes via `next-themes` (class on `<html>`): light is the default (`:root, 
 - Dark: black `#0E0E10`, warm white `#ECE6DA`, vibrant orange `#FF5B1A`. Light: Krim `#EFE4D2`, Espresso `#2B1B13`, Pandan `#1E7434` (darkened from `#2F9B45` so small text passes AA).
 - Components use token classes only (`bg-background`, `text-primary`...). No hex, no Tailwind palette colors, no `bg-white/..` tints (use `bg-foreground/..`).
 - Glows/effects: `rgb(var(--primary-rgb) / <=0.25)`. Every token change goes into BOTH theme blocks.
-- Text over photos/video: class `on-media`. The hero is always dark. Navs: transparent with light text over the hero (`on-media`), otherwise a bar in `bg-background` with theme text. The active item gets a sliding SOLID pill in the exact brand color (`bg-brand`: #2F9B45 light, #FF5B1A dark) with white text (`components/boty/use-active-nav.ts`).
+- Text over photos/video: class `on-media`. The hero ignores the theme: its slide colours are fixed (see WARNA.md). Navs: transparent with light text and a light pill over the hero (`on-media`), otherwise a bar in `bg-background` with theme text. The active item gets a sliding SOLID pill in the exact brand color (`bg-brand`: #2F9B45 light, #FF5B1A dark) with white text (`components/boty/use-active-nav.ts`).
 - Every section uses `bg-background`. No grid-line overlays.
 
 ## Typography
 
-- `playfair` (Playfair Display serif) for headings, `spaceGrotesk` for body, `orbitron` ONLY for the hero "PORTOFOLIO" wordmark (all from `lib/tech-fonts.ts`). Long paragraphs `leading-7`/`leading-8`.
+- `playfair` (Playfair Display serif) for headings, `spaceGrotesk` for body, `orbitron` ONLY for the big hero slide words (all from `lib/tech-fonts.ts`). Long paragraphs `leading-7`/`leading-8`.
 
 ## Motion
 
@@ -29,7 +29,7 @@ Two themes via `next-themes` (class on `<html>`): light is the default (`:root, 
 ## Content rules
 
 - Never invent stats, testimonials or client claims. Blog posts come from the owner's own writing (LinkedIn). Mark anything reconstructed and ask the owner to check it.
-- Hero photos: the `heroPhotos` array in `components/boty/hero.tsx`. They are transparent PNGs in `public/images/profile/`.
+- Hero slides: the `slides` array in `components/boty/hero.tsx` (photo, colour, word, tab label, icons). They are transparent PNGs in `public/images/profile/`.
 - Blog content syntax (`lib/blog.ts`): paragraphs split by a blank line, a paragraph of only `![alt](/path)` renders an image, bare URLs become links. Images go in `public/blog/`.
 - SEO: the root layout sets `canonical: './'`, so every page gets its own canonical. Never hardcode the home URL there, or every page would point to home. Local keywords ("web developer Medan", "jasa pembuatan website/aplikasi Medan") live in `SEO_KEYWORDS` (`lib/blog.ts`) and in the layout metadata. The `ProfessionalService` JSON-LD in `app/layout.tsx` must match the Google Business Profile (name, phone, hours).
 - Home page order must match the nav left to right: hero (#home) → Tentang (#portfolio: about, journey, principles) → Proyek (#story) → Layanan (#layanan) → Kontak (#kontak). Blog is a separate page. Section ids are listed in `SECTIONS` in `components/boty/use-active-nav.ts`, in the same order.

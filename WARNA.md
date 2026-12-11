@@ -40,15 +40,20 @@ Semua warna diatur di satu tempat: `app/globals.css`. Komponen hanya memakai nam
    - CSS: `rgb(var(--primary-rgb) / 0.25)`
    - Batas maksimal opacity glow: **0.25**.
 4. **Teks di atas foto atau video gelap** (hero, kartu bergambar) beri class `on-media`. Class ini memaksa teks tetap terang di kedua mode.
-5. **Hero selalu gelap** karena latarnya video.
+5. **Hero tidak ikut tema.** Hero adalah slider 3 slide (`components/boty/hero.tsx`), masing-masing dengan warna penuh tetap di kedua mode:
+   - Developer: Pandan `#2F9B45`
+   - Website: Oranye `#FF5B1A`
+   - Sistem: Espresso `#2B1B13`
+
+   Kata besar, ikon, dan kontrol di hero selalu putih. Warna slide ditulis sebagai hex di array `slides` di `hero.tsx`, satu-satunya tempat hex boleh dipakai di komponen.
 6. **Navbar:**
-   - Di atas hero (halaman utama, sebelum scroll), navbar transparan dengan teks terang (`on-media`).
+   - Di atas hero (halaman utama, sebelum scroll), navbar transparan dengan teks terang (`on-media`). Kapsul aktifnya **putih krem** dengan teks gelap, karena kapsul hijau/oranye akan hilang di atas slide yang warnanya sama.
    - Setelah scroll dan di halaman lain, navbar jadi bar warna latar: krim di mode terang, hitam di mode gelap. Teksnya mengikuti tema.
    - Item aktif memakai kapsul **solid** warna brand asli (`bg-brand`): Pandan `#2F9B45` di mode terang, Oranye `#FF5B1A` di mode gelap, dengan teks putih. Kapsulnya bergeser saat pindah halaman atau section.
    - Navbar bawah di HP mengikuti aturan yang sama.
 7. **Label di atas screenshot** (misalnya tag teknologi di kartu proyek) tetap `bg-black/50 text-white`, karena latarnya gambar, bukan tema.
 8. **Tint halus** pakai `bg-foreground/5` dan `border-foreground/10`, jangan `bg-white/5`. Warna putih tidak terlihat di mode terang.
-9. **Pengecualian:** kartu "Kolaborasi" di `feature-section.tsx` duduk di atas video terang, jadi teksnya tetap `text-black`.
+9. Kartu "Kolaborasi" di `feature-section.tsx` duduk di atas video gelap, jadi memakai `on-media` dengan teks terang.
 
 ## Menambah atau mengubah warna
 

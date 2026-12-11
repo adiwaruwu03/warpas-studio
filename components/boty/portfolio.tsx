@@ -20,8 +20,8 @@ export function Portfolio() {
   ]
 
   const images = [
-    { src: "/images/profile/IMG_0937-jukebox-bg-removed (1).png", label: "Profile 1" },
-    { src: "/images/profile/22.png", label: "Profile 5" },
+    { src: "/images/profile/kartun-developer.png", label: "Profile 1" },
+    { src: "/images/profile/kartun-website.png", label: "Profile 5" },
     { src: "/images/profile/33.png", label: "Profile 6" },
   ]
 
