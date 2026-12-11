@@ -4,6 +4,7 @@ import { TrustBadges } from "@/components/boty/trust-badges"
 import { StorySection } from "@/components/boty/story-section"
 import { Portfolio } from "@/components/boty/portfolio"
 import { FeatureSection } from "@/components/boty/feature-section"
+import { SkillsShowcase } from "@/components/boty/skills-showcase"
 import { Testimonials } from "@/components/boty/testimonials"
 import { Newsletter } from "@/components/boty/newsletter"
 import { Footer } from "@/components/boty/footer"
@@ -28,6 +29,7 @@ export default function HomePage() {
       {/* TENTANG (about, journey, principles) */}
       <section id="portfolio">
         <Portfolio />
+        <SkillsShowcase />
         <FeatureSection journey={posts.map(({ slug, title, date }) => ({ slug, title, date }))} />
         <Testimonials />
       </section>

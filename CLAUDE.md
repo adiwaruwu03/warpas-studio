@@ -15,7 +15,7 @@ Two themes via `next-themes` (class on `<html>`): light is the default (`:root, 
 - Components use token classes only (`bg-background`, `text-primary`...). No hex, no Tailwind palette colors, no `bg-white/..` tints (use `bg-foreground/..`).
 - Glows/effects: `rgb(var(--primary-rgb) / <=0.25)`. Every token change goes into BOTH theme blocks.
 - Text over photos/video: class `on-media`. The hero ignores the theme: its slide colours are fixed (see WARNA.md). Navs: transparent with light text and a light pill over the hero (`on-media`), otherwise a bar in `bg-background` with theme text. The active item gets a sliding SOLID pill in the exact brand color (`bg-brand`: #2F9B45 light, #FF5B1A dark) with white text (`components/boty/use-active-nav.ts`).
-- Every section uses `bg-background`. No grid-line overlays.
+- Every section uses `bg-background`, except the hero and the "Keahlian Saya" scene (`skills-showcase.tsx`): both ignore the theme, cycle the fixed brand slide colours, and carry `data-nav-media` / sit under `#home` so the nav turns transparent over them. No grid-line overlays.
 
 ## Typography
 
@@ -52,7 +52,7 @@ Use the principles. Do not copy that brand's colors, fonts or content.
 
 - Dependencies are kept minimal (next, react, lucide-react, next-themes, @vercel/analytics). The shadcn/ui template folder was removed; build UI with plain Tailwind and tokens, do not add a component library for one widget.
 - `next.config.mjs` is empty on purpose: image optimization is ON (do not set `images.unoptimized`), and TypeScript errors fail the build.
-- Background videos below the hero use `components/boty/lazy-video.tsx` (no download until near the viewport, paused off-screen). Never autoplay heavy videos eagerly.
+- No background videos at the moment. If one comes back, load it lazily (no download until near the viewport, paused off-screen; see `lazy-video.tsx` in git history). Never autoplay heavy videos eagerly.
 - Avoid `backdrop-blur` and CSS `filter` on large or repeated elements (cards, matrix columns): they make theme switching and scrolling slow. Keep blur for the navs only.
 - Fonts are self-hosted variable woff2 files in `app/fonts/`, loaded with `next/font/local` in `lib/tech-fonts.ts`. Do not switch back to `next/font/google`: in Next 16.0.x Turbopack it randomly breaks builds ("next/font/google queries have exactly one entry"), on Vercel too.
 - npm is the package manager (`package-lock.json`); there is no pnpm lockfile.

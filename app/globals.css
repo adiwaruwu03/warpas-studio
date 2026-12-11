@@ -187,6 +187,16 @@
 }
 
 /* Hero flavour slider (components/boty/hero.tsx) */
+@keyframes word-in {
+  from { opacity: 0; transform: translateX(8%); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bubble-float {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(6px); }
+}
+
 @keyframes hero-bob {
   from { transform: translateY(-1vmin) rotate(calc(var(--r) - 3deg)); }
   to { transform: translateY(1vmin) rotate(calc(var(--r) + 3deg)); }

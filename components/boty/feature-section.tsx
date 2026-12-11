@@ -3,18 +3,14 @@
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { LazyVideo } from "@/components/boty/lazy-video"
-import { Zap, Palette, Code, Users } from "lucide-react"
 import { useLanguage } from "@/components/boty/language-context"
 import { playfair, spaceGrotesk } from "@/lib/tech-fonts"
 
 export type JourneyItem = { slug: string; title: string; date: string }
 
 export function FeatureSection({ journey }: { journey: JourneyItem[] }) {
-  const [isVisible, setIsVisible] = useState(false)
   const [isVideoVisible, setIsVideoVisible] = useState(false)
   const [headerVisible, setHeaderVisible] = useState(false)
-  const bentoRef = useRef<HTMLDivElement>(null)
   const videoSectionRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
   const { language } = useLanguage()
@@ -22,15 +18,6 @@ export function FeatureSection({ journey }: { journey: JourneyItem[] }) {
 
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-        }
-      },
-      { threshold: 0.1 }
-    )
-
     const videoObserver = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -49,10 +36,6 @@ export function FeatureSection({ journey }: { journey: JourneyItem[] }) {
       { threshold: 0.1 }
     )
 
-    if (bentoRef.current) {
-      observer.observe(bentoRef.current)
-    }
-
     if (videoSectionRef.current) {
       videoObserver.observe(videoSectionRef.current)
     }
@@ -62,9 +45,6 @@ export function FeatureSection({ journey }: { journey: JourneyItem[] }) {
     }
 
     return () => {
-      if (bentoRef.current) {
-        observer.unobserve(bentoRef.current)
-      }
       if (videoSectionRef.current) {
         videoObserver.unobserve(videoSectionRef.current)
       }
@@ -77,113 +57,22 @@ export function FeatureSection({ journey }: { journey: JourneyItem[] }) {
   return (
     <section className="relative overflow-hidden py-24 bg-background" id="tentang">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Bento Grid */}
-        <div
-          ref={bentoRef}
-          className="grid md:grid-cols-4 mb-20 md:grid-rows-[300px_300px] gap-6"
-        >
-          {/* Left Large Block - Video with Overlay Card */}
-          <div
-            className={`relative rounded-3xl overflow-hidden h-[500px] md:h-auto md:col-span-2 md:row-span-2 transition-all duration-700 ease-out ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-              }`}
-            style={{ transitionDelay: '0ms' }}
-          >
-            <LazyVideo src="/videos/38938701.mp4" className="absolute inset-0 w-full h-full object-cover" />
-            {/* Overlay Card */}
-            <div className="absolute bottom-8 left-8 right-8 rounded-xl border border-primary/14 bg-card/95 p-6 shadow-lg">
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0">
-                  <Zap className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <h3 className={`text-xl text-foreground mb-2 font-medium ${playfair.className}`}>
-                    {isEnglish ? "Fast" : "Pembelajar"} <span>{isEnglish ? "Learner" : "Cepat"}</span>
-                  </h3>
-                  <p className={`text-sm text-muted-foreground leading-relaxed ${spaceGrotesk.className}`}>
-                    {isEnglish
-                      ? "I am always enthusiastic about learning new technologies and applying them in real projects."
-                      : "Saya selalu antusias mempelajari teknologi baru dan menerapkannya dalam proyek nyata."}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Top Right - 100% Natural */}
-          <div
-            className={`on-media rounded-3xl p-6 md:p-8 flex flex-col justify-center md:col-span-2 relative overflow-hidden transition-all duration-700 ease-out ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-              }`}
-            style={{ transitionDelay: '100ms' }}
-          >
-            {/* Background Image */}
-            <Image
-              src="https://images.unsplash.com/photo-1773764262796-606a14e49314?q=80&w=875&auto=format&fit=crop"
-              alt={isEnglish ? "Premium design showcase" : "Tampilan desain premium"}
-              fill
-              className="object-cover"
-            />
-
-
-            <div className="relative z-10">
-              <h3 className={`text-3xl md:text-4xl text-foreground mb-2 ${playfair.className}`}>
-                {isEnglish ? "My Expertise" : "Keahlian Saya"}
-              </h3>
-              <h3 className={`text-2xl md:text-3xl text-foreground/70 mb-4 ${playfair.className}`}>
-                {isEnglish ? "Frontend Dev" : "Frontend Dev"}
-              </h3>
-
-              <div className={`space-y-2 ${spaceGrotesk.className}`}>
-                <div className="flex items-center gap-2 text-foreground/90 text-sm">
-                  <Palette className="w-4 h-4 flex-shrink-0" />
-                  <span>{isEnglish ? "Modern & Elegant" : "Modern & Elegan"}</span>
-                </div>
-                <div className="flex items-center gap-2 text-foreground/90 text-sm">
-                  <Zap className="w-4 h-4 flex-shrink-0" />
-                  <span>Responsive Design</span>
-                </div>
-                <div className="flex items-center gap-2 text-foreground/90 text-sm">
-                  <Code className="w-4 h-4 flex-shrink-0" />
-                  <span>{isEnglish ? "Modern Technology" : "Teknologi Terkini"}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Right - Eco-Friendly Packaging */}
-          <div
-            className={`on-media rounded-3xl p-6 md:p-8 flex flex-col justify-center relative overflow-hidden md:col-span-2 transition-all duration-700 ease-out ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-              }`}
-            style={{ transitionDelay: '200ms' }}
-          >
-            {/* Background Video */}
-            <LazyVideo src="/videos/33315117.mp4" className="absolute inset-0 w-full h-full object-cover scale-[1.02]" />
-            {/* Overlay for text readability */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
-
-            <div className="relative z-10 flex flex-col justify-center h-full text-left items-start">
-              <div className="inline-flex items-center justify-center w-10 h-10 mb-3">
-                <Users className="w-8 h-8 text-foreground" />
-              </div>
-              <h3 className={`text-base mb-1 text-foreground/80 ${spaceGrotesk.className}`}>
-                {isEnglish ? "Collaboration" : "Kolaborasi"}
-              </h3>
-              <h3 className={`text-2xl md:text-3xl mb-2 text-foreground ${playfair.className}`}>
-                {isEnglish ? "Team Player" : "Terbuka"}
-              </h3>
-            </div>
-          </div>
-        </div>
-
         <div
           ref={videoSectionRef}
           className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center my-0 py-20"
         >
-          {/* Video */}
+          {/* Photo */}
           <div
-            className={`relative aspect-[4/5] rounded-3xl overflow-hidden boty-shadow transition-all duration-700 ease-out ${isVideoVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+            className={`relative aspect-[1696/2395] rounded-3xl overflow-hidden boty-shadow transition-all duration-700 ease-out ${isVideoVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
               }`}
           >
-            <LazyVideo src="/videos/34771077.mp4" className="absolute inset-0 w-full h-full object-cover" />
+            <Image
+              src="/images/profile/kartun-perjalanan.webp"
+              alt={isEnglish ? "Illustration of Adi Putra Waruwu in a batik shirt" : "Ilustrasi Adi Putra Waruwu berkemeja batik"}
+              fill
+              sizes="(max-width: 1023px) 100vw, 600px"
+              className="object-cover"
+            />
           </div>
 
           {/* Content */}

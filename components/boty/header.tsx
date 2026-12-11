@@ -13,6 +13,8 @@ import { Sun, Moon } from "lucide-react"
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  // True while a full-bleed colour section marked data-nav-media sits under the nav
+  const [overMedia, setOverMedia] = useState(false)
   const pathname = usePathname()
   const { language, setLanguage } = useLanguage()
   const { resolvedTheme, setTheme } = useTheme()
@@ -26,8 +28,13 @@ export function Header() {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20)
+      setOverMedia([...document.querySelectorAll("[data-nav-media]")].some((el) => {
+        const r = el.getBoundingClientRect()
+        return r.top <= 40 && r.bottom > 40
+      }))
     }
-    window.addEventListener("scroll", handleScroll)
+    handleScroll()
+    window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
@@ -62,10 +69,10 @@ export function Header() {
     if (bar && !barReady) requestAnimationFrame(() => setBarReady(true))
   }, [bar, barReady])
 
-  const overHero = isHomePage && !scrolled
+  const overHero = isHomePage && (!scrolled || overMedia)
 
   return (
-    // Over the hero: transparent, light text, light pill (the brand pill would vanish on the brand-coloured slides).
+    // Over the hero (and data-nav-media sections): transparent, light text, light pill (the brand pill would vanish on the brand-coloured slides).
     // Elsewhere: a bar in the page color with the brand pill.
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       overHero ? "on-media py-4 bg-transparent" : "py-2 bg-background/90 backdrop-blur-md border-b border-border shadow-sm"
