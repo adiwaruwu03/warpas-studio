@@ -15,7 +15,7 @@ const WA = "https://wa.me/6283836098858"
 export const metadata: Metadata = {
   title: "Jasa Pembuatan Website Medan, Nias & Sumut | Adi Waruwu",
   description:
-    "Jasa pembuatan website & aplikasi di Medan, Nias, Sumatera Utara: company profile, landing page, toko online, kasir POS. Konsultasi gratis via WhatsApp.",
+    "Jasa pembuatan website & aplikasi di Medan, Nias, Sumatera Utara: company profile, toko online, sistem informasi, kasir POS. Konsultasi gratis via WhatsApp.",
   keywords: SEO_KEYWORDS,
   alternates: { canonical: PATH },
   openGraph: {

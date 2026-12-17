@@ -17,6 +17,7 @@ import {
 import { Metadata } from "next"
 import { playfair, spaceGrotesk } from "@/lib/tech-fonts"
 import { projects } from "@/lib/projects"
+import { SEO_KEYWORDS } from "@/lib/blog"
 import { Footer } from "@/components/boty/footer"
 import { Header } from "@/components/boty/header"
 
@@ -31,25 +32,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const title = `${project.name} | Studi Kasus Web Developer Medan` // <= 60 chars, differs from H1
-  // We take a clean snippet from the problem description
-  const description = (project.problem || "").substring(0, 150).replace(/\n/g, ' ') + '...'
+  // The hook is the project's one-line summary; add the local angle, cut at 160 on a word boundary (same rule as blog posts)
+  const full = `${project.hook}. Studi kasus web developer Medan, Adi Putra Waruwu.`
+  const description = full.length <= 160 ? full : `${full.slice(0, 157).replace(/\s+\S*$/, "")}...`
 
   return {
     title,
     description,
-    keywords: [project.name, 'Web Developer', 'Frontend Developer', ...project.tech],
+    keywords: [project.name, ...project.tech, ...SEO_KEYWORDS],
     openGraph: {
       title,
       description,
       url: `https://adi-putra-waruwu.vercel.app/story/${project.slug}`,
-      images: [
-        {
-          url: project.thumbnail,
-          width: 1200,
-          height: 630,
-          alt: project.name,
-        },
-      ],
+      images: [{ url: project.thumbnail, alt: project.name }],
     },
     twitter: {
       card: 'summary_large_image',
